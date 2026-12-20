@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="id" class="light scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelas 2D - Madrasah Mu'allimin Muhammadiyah Yogyakarta</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        samsung: {
+                            blue: '#0057b8',
+                            lightBlue: '#0072ce',
+                            softBg: '#f8fafc',
+                            cardBg: '#ffffff',
+                            cardBorder: 'rgba(0, 0, 0, 0.08)',
+                            glass: 'rgba(255, 255, 255, 0.85)',
+                            darkText: '#0f172a',
+                            mutedText: '#64748b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- React & Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Firebase SDK & Konfigurasi Online -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCeet7uljO28uplu4S85t46nOLozuadGVc",
+            authDomain: "kelas-2d.firebaseapp.com",
+            projectId: "kelas-2d",
+            storageBucket: "kelas-2d.firebasestorage.app",
+            messagingSenderId: "322404020962",
+            appId: "1:322404020962:web:ba44aa6e6c8e60d0c864bb",
+            measurementId: "G-G1QYCJGHSR"
+        };
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            const auth = getAuth(app);
+            const db = getFirestore(app);
+            const appId = typeof __app_id !== 'undefined' ? __app_id : 'kelas-2d';
+
+            window.firebaseApp = {
+                db,
+                auth,
+                appId,
+                doc,
+                setDoc,
+                onSnapshot,
+                signIn: async () => {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    return auth.currentUser;
+                }
+            };
+            window.dispatchEvent(new Event('firebase-ready'));
+        } catch (err) {
+            console.error("Gagal inisialisasi Firebase:", err);
+        }
+    </script>
+    
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 10px 30px -10px rgba(0, 87, 184, 0.05);
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        }
+        .samsung-gradient-text {
+            background: linear-gradient(135deg, #0057b8 0%, #0072ce 50%, #0284c7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .samsung-btn-primary {
+            background: linear-gradient(90deg, #0057b8 0%, #0072ce 100%);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .samsung-btn-primary:hover {
+            box-shadow: 0 8px 25px rgba(0, 114, 206, 0.35);
+            transform: translateY(-2px);
+        }
+        /* Custom Light Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Scroll Reveal Animations */
+        .reveal-element {
+            opacity: 0;
+            transform: translateY(35px) scale(0.98);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
+        }
+        .reveal-element.revealed {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        .reveal-delay-100 { transition-delay: 100ms; }
+        .reveal-delay-200 { transition-delay: 200ms; }
+        .reveal-delay-300 { transition-delay: 300ms; }
+        .reveal-delay-400 { transition-delay: 400ms; }
+        .reveal-delay-500 { transition-delay: 500ms; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="selection:bg-blue-600 selection:text-white">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useRef } = React;
+
+        const INITIAL_WALI_KELAS = {
+            nama: "Ust. Purwanto S.Ag",
+            motto: "Mencetak Kader Muhammadiyah yang Anggun dalam Moral, Unggul dalam Intelektual.",
+            foto: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80"
+        };
+
+        const INITIAL_STRUKTUR_BAGAN = {
+            wali: { id: 'w1', jabatan: "Wali Kelas", nama: "Ust. Purwanto S.Ag", foto: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" },
+            pimpinan: [
+                { id: 'p1', jabatan: "Ketua Kelas", nama: "Ahmad Sakhi Musyafa Syahid", foto: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=400&q=80" },
+                { id: 'p2', jabatan: "Wakil Ketua Kelas", nama: "Abid Irsyad Nur Fadhil", foto: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" }
+            ],
+            inti: [
+                { id: 'i1', jabatan: "Sekretaris", nama: "Faris Naufal Rabbani", foto: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80" },
+                { id: 'i2', jabatan: "Bendahara", nama: "Rizky Ramadhan", foto: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=400&q=80" }
+            ],
+            divisi: [
+                { id: 'd1', jabatan: "Divisi Kesehatan", nama: "Danial Irfan", foto: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=400&q=80" },
+                { id: 'd2', jabatan: "Divisi Kedisiplinan", nama: "Ibnu Hafiz Al-Quds", foto: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80" },
+                { id: 'd3', jabatan: "Divisi Keamanan", nama: "Abdullah Azzam", foto: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=400&q=80" },
+                { id: 'd4', jabatan: "Divisi Kebersihan", nama: "Fathan Mubina", foto: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" }
+            ]
+        };
+
+        const INITIAL_SISWA = [
+            { id: 1, nama: "Abdullah Raya Nureno", panggilan: "Reno", hobi: "--" },
+            { id: 2, nama: "Abid Irsyad Nur Fadhil", panggilan: "Abid", hobi: "Main Bola" },
+            { id: 3, nama: "Faris Naufal Rabbani", panggilan: "Faris", hobi: "Kaligrafi & Desain" },
+            { id: 4, nama: "Danial Irfan", panggilan: "Danial", hobi: "Catur & Astronomi" },
+            { id: 5, nama: "Rizky Ramadhan", panggilan: "Rizky", hobi: "Basket & Musik" },
+            { id: 6, nama: "Ibnu Hafiz Al-Quds", panggilan: "Ibnu", hobi: "Hadroh & Sholawat" },
+            { id: 7, nama: "Abdullah Azzam", panggilan: "Azzam", hobi: "Renang & Beladiri" },
+            { id: 8, nama: "Fathan Mubina", panggilan: "Fathan", hobi: "Robotik & Coding" },
+            { id: 9, nama: "Naufal Hilmi", panggilan: "Hilmi", hobi: "Bulu Tangkis" },
+            { id: 10, nama: "Zaidan Al-Ghifari", panggilan: "Zaidan", hobi: "Menulis Artikel" },
+            { id: 11, nama: "Hamzah Asadullah", panggilan: "Hamzah", hobi: "Tapak Suci" },
+            { id: 12, nama: "Bilal Abdul Aziz", panggilan: "Bilal", hobi: "Public Speaking" },
+            { id: 13, nama: "Muhammad Faiz Al-Bana", panggilan: "Faiz", hobi: "Tilawah Al-Qur'an" },
+            { id: 14, nama: "Salman Al-Farisi", panggilan: "Salman", hobi: "Tenis Meja" },
+            { id: 15, nama: "Umar Faruq", panggilan: "Umar", hobi: "Membaca Kitab Kuning" },
+            { id: 16, nama: "Ali Ridho Al-Habsyi", panggilan: "Ali", hobi: "Desain Grafis & Vektor" },
+            { id: 17, nama: "Wildan Ahmad Syakir", panggilan: "Wildan", hobi: "Panahan & Outdoor" },
+            { id: 18, nama: "Akmal Rabbani", panggilan: "Akmal", hobi: "Futsal & Editing Video" },
+            { id: 19, nama: "Dzaky Hilman Nuha", panggilan: "Hilman", hobi: "Web Development" },
+            { id: 20, nama: "M. Rafli Firmansyah", panggilan: "Rafli", hobi: "Tapak Suci & Gym" },
+            { id: 21, nama: "Sultan Syarief", panggilan: "Sultan", hobi: "Videografi & Cinematography" },
+            { id: 22, nama: "Althaf Ghifari", panggilan: "Althaf", hobi: "Fotografi Naturalis" },
+            { id: 23, nama: "Hanif Abdurrahman", panggilan: "Hanif", hobi: "Seni Kaligrafi Arab" },
+            { id: 24, nama: "Tariq Ziyad", panggilan: "Tariq", hobi: "Basket & Voli" },
+            { id: 25, nama: "Yusuf Mansur Al-Baghdadi", panggilan: "Yusuf", hobi: "Musabaqah Syarhil Qur'an" },
+            { id: 26, nama: "Fikri Az-Zahir", panggilan: "Fikri", hobi: "Voli & Marawis" },
+            { id: 27, nama: "Luqman Hakim", panggilan: "Luqman", hobi: "Membaca Buku Sejarah" },
+            { id: 28, nama: "Adib Musyaffa", panggilan: "Adib", hobi: "English Club & Debat" },
+            { id: 29, nama: "Izzuddin Al-Qassam", panggilan: "Izzan", hobi: "Taekwondo & Tapak Suci" }
+        ];
+
+        const INITIAL_CAPAIAN = [
+            { id: 1, judul: "Juara 1 Musabaqah Hifzhil Qur'an (MHQ) 3 Juz", tingkat: "Kota Yogyakarta", tahun: "2025", pemenang: "Ibnu Hafiz Al-Quds", kategori: "Tahfizh", foto: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=600&q=80" },
+            { id: 2, judul: "Juara 2 Pidato Bahasa Arab", tingkat: "Provinsi DIY", tahun: "2025", pemenang: "Bilal Abdul Aziz", kategori: "Bahasa", foto: "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=600&q=80" },
+            { id: 3, judul: "Juara Umum Kejuaraan Tapak Suci", tingkat: "Internal Madrasah", tahun: "2026", pemenang: "Hamzah Asadullah & Tim 2D", kategori: "Olahraga", foto: "https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=600&q=80" }
+        ];
+
+        const HERO_SLIDES = [
+            { id: 1, url: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=80", caption: "Kebersamaan Santri Kelas 2D Mu'allimin", sub: "Ukhuwah Islamiyah & Semangat Belajar (29 Santri)" },
+            { id: 2, url: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=1200&q=80", caption: "Muhammad Rayhan Al-Fatih & Pengurus Kelas", sub: "Kepemimpinan Kader Berintegritas Tinggi" },
+            { id: 3, url: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=1200&q=80", caption: "Aktivitas Pembelajaran & Diskusi Santri", sub: "Unggul Intelektual, Anggun Moral" },
+            { id: 4, url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1200&q=80", caption: "Santri 2D Dalam Kejuaraan & Prestasi", sub: "Dedikasi Tanpa Batas untuk Madrasah" }
+        ];
+
+        const INITIAL_GALERI = [
+            { id: 1, judul: "Wali Kelas 2D", subjudul: "Ust. Purwanto S.Ag", foto: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80" },
+            { id: 2, judul: "Ketua Kelas", subjudul: "Ahmad Sakhi Musyafa Syahid", foto: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=600&q=80" },
+            { id: 3, judul: "Wakil Ketua Kelas", subjudul: "Abid Irsyad Nur Fadhil", foto: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" },
+            { id: 4, judul: "Sekretaris", subjudul: "Faris Naufal Rabbani", foto: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80" },
+            { id: 5, judul: "Bendahara", subjudul: "Rizky Ramadhan", foto: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=400&q=80" },
+            { id: 6, judul: "Divisi Kesehatan", subjudul: "Danial Irfan", foto: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=400&q=80" },
+            { id: 7, judul: "Divisi Kedisiplinan", subjudul: "Ibnu Hafiz Al-Quds", foto: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80" },
+            { id: 8, judul: "Divisi Keamanan", subjudul: "Abdullah Azzam", foto: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=400&q=80" },
+            { id: 9, judul: "Divisi Kebersihan", subjudul: "Fathan Mubina", foto: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" },
+            { id: 10, judul: "Foto Bersama Santri 2D", subjudul: "Kegiatan Pembelajaran & Pembiasaan 29 Santri", foto: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80" }
+        ];
+
+        const NAV_ITEMS = [
+            { id: 'overview', label: 'Ringkasan' },
+            { id: 'wali', label: 'Wali Kelas' },
+            { id: 'struktur', label: 'Struktur Kelas' },
+            { id: 'siswa', label: 'Anggota Siswa' },
+            { id: 'capaian', label: 'Capaian & Prestasi' },
+            { id: 'presensi', label: 'Presensi Kehadiran' },
+            { id: 'galeri', label: 'Galeri Foto' }
+        ];
+
+        function App() {
+            const [activeNav, setActiveNav] = useState('overview');
+            const [editMode, setEditMode] = useState(false);
+            const [toast, setToast] = useState(null);
+            const [currentSlide, setCurrentSlide] = useState(0);
+            const [lightboxIndex, setLightboxIndex] = useState(null);
+            const [isOnline, setIsOnline] = useState(false);
+            const isRemoteUpdate = useRef(false);
+
+            // Temp state for upload previews
+            const [tempWaliFoto, setTempWaliFoto] = useState('');
+            const [tempCapaianFoto, setTempCapaianFoto] = useState('');
+            const [tempGaleriFoto, setTempGaleriFoto] = useState('');
+            const [tempBaganFotos, setTempBaganFotos] = useState({});
+
+            // Auto slide hero photos
+            useEffect(() => {
+                const timer = setInterval(() => {
+                    setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+                }, 4500);
+                return () => clearInterval(timer);
+            }, []);
+
+            // Data persistence state
+            const [waliKelas, setWaliKelas] = useState(() => {
+                try {
+                    const saved = localStorage.getItem('muallimin_2d_wali_v5');
+                    return saved ? JSON.parse(saved) : INITIAL_WALI_KELAS;
+                } catch { return INITIAL_WALI_KELAS; }
+            });
+            const [baganStruktur, setBaganStruktur] = useState(() => {
+                try {
+                    const saved = localStorage.getItem('muallimin_2d_bagan_v5');
+                    return saved ? JSON.parse(saved) : INITIAL_STRUKTUR_BAGAN;
+                } catch { return INITIAL_STRUKTUR_BAGAN; }
+            });
+            const [siswa, setSiswa] = useState(() => {
+                try {
+                    const saved = localStorage.getItem('muallimin_2d_siswa_v5');
+                    return saved ? JSON.parse(saved) : INITIAL_SISWA;
+                } catch { return INITIAL_SISWA; }
+            });
+            const [capaian, setCapaian] = useState(() => {
+                try {
+                    const saved = localStorage.getItem('muallimin_2d_capaian_v5');
+                    return saved ? JSON.parse(saved) : INITIAL_CAPAIAN;
+                } catch { return INITIAL_CAPAIAN; }
+            });
+            const [galeri, setGaleri] = useState(() => {
+                try {
+                    const saved = localStorage.getItem('muallimin_2d_galeri_v5');
+                    return saved ? JSON.parse(saved) : INITIAL_GALERI;
+                } catch { return INITIAL_GALERI; }
+            });
+
+            // Attendance Records
+            const [attendanceDate, setAttendanceDate] = useState(() => new Date().toISOString().split('T')[0]);
+            const [attendanceRecords, setAttendanceRecords] = useState(() => {
+                try {
+                    const saved = localStorage.getItem('muallimin_2d_presensi_v5');
+                    if (saved) return JSON.parse(saved);
+                } catch {}
+                const initialToday = {};
+                INITIAL_SISWA.forEach(s => { initialToday[s.id] = 'Hadir'; });
+                return { [new Date().toISOString().split('T')[0]]: initialToday };
+            });
+
+            const [modalType, setModalType] = useState(null);
+            const [selectedItem, setSelectedItem] = useState(null);
+
+            // Sync with Firebase Firestore
+            useEffect(() => {
+                let unsub = null;
+
+                const initFirebaseSync = async () => {
+                    if (!window.firebaseApp) return;
+                    try {
+                        const { db, appId, doc, onSnapshot, signIn } = window.firebaseApp;
+                        const user = await signIn();
+                        if (!user) return;
+
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'kelas2d', 'main');
+                        unsub = onSnapshot(docRef, (snapshot) => {
+                            setIsOnline(true);
+                            if (snapshot.exists()) {
+                                const data = snapshot.data();
+                                isRemoteUpdate.current = true;
+                                if (data.waliKelas) setWaliKelas(data.waliKelas);
+                                if (data.baganStruktur) setBaganStruktur(data.baganStruktur);
+                                if (data.siswa) setSiswa(data.siswa);
+                                if (data.capaian) setCapaian(data.capaian);
+                                if (data.galeri) setGaleri(data.galeri);
+                                if (data.attendanceRecords) setAttendanceRecords(data.attendanceRecords);
+                                setTimeout(() => { isRemoteUpdate.current = false; }, 100);
+                            }
+                        }, (error) => {
+                            console.warn("Firestore sync error (menggunakan mode offline):", error);
+                            setIsOnline(false);
+                        });
+                    } catch (err) {
+                        console.warn("Firebase auth/sync gagal (menggunakan mode offline):", err);
+                        setIsOnline(false);
+                    }
+                };
+
+                if (window.firebaseApp) {
+                    initFirebaseSync();
+                } else {
+                    window.addEventListener('firebase-ready', initFirebaseSync, { once: true });
+                }
+
+                return () => {
+                    if (unsub) unsub();
+                    window.removeEventListener('firebase-ready', initFirebaseSync);
+                };
+            }, []);
+
+            // Save helper to Firestore + localStorage
+            const saveToCloud = async (patch) => {
+                if (!window.firebaseApp || !isOnline || isRemoteUpdate.current) return;
+                try {
+                    const { db, appId, doc, setDoc } = window.firebaseApp;
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'kelas2d', 'main');
+                    await setDoc(docRef, patch, { merge: true });
+                } catch (err) {
+                    console.warn("Gagal menyimpan ke cloud:", err);
+                }
+            };
+
+            // Sync states to LocalStorage & Cloud
+            useEffect(() => {
+                try { localStorage.setItem('muallimin_2d_wali_v5', JSON.stringify(waliKelas)); } catch {}
+                if (!isRemoteUpdate.current) saveToCloud({ waliKelas });
+            }, [waliKelas]);
+
+            useEffect(() => {
+                try { localStorage.setItem('muallimin_2d_bagan_v5', JSON.stringify(baganStruktur)); } catch {}
+                if (!isRemoteUpdate.current) saveToCloud({ baganStruktur });
+            }, [baganStruktur]);
+
+            useEffect(() => {
+                try { localStorage.setItem('muallimin_2d_siswa_v5', JSON.stringify(siswa)); } catch {}
+                if (!isRemoteUpdate.current) saveToCloud({ siswa });
+            }, [siswa]);
+
+            useEffect(() => {
+                try { localStorage.setItem('muallimin_2d_capaian_v5', JSON.stringify(capaian)); } catch {}
+                if (!isRemoteUpdate.current) saveToCloud({ capaian });
+            }, [capaian]);
+
+            useEffect(() => {
+                try { localStorage.setItem('muallimin_2d_galeri_v5', JSON.stringify(galeri)); } catch {}
+                if (!isRemoteUpdate.current) saveToCloud({ galeri });
+            }, [galeri]);
+
+            useEffect(() => {
+                try { localStorage.setItem('muallimin_2d_presensi_v5', JSON.stringify(attendanceRecords)); } catch {}
+                if (!isRemoteUpdate.current) saveToCloud({ attendanceRecords });
+            }, [attendanceRecords]);
+
+            useEffect(() => {
+                const handleScroll = () => {
+                    const scrollPos = window.scrollY + 180;
+                    for (let i = NAV_ITEMS.length - 1; i >= 0; i--) {
+                        const sec = document.getElementById(NAV_ITEMS[i].id);
+                        if (sec && sec.offsetTop <= scrollPos) {
+                            setActiveNav(NAV_ITEMS[i].id);
+                            break;
+                        }
+                    }
+                };
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            useEffect(() => {
+                const observer = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('revealed');
+                            }
+                        });
+                    },
+                    { threshold: 0.1, rootMargin: '0px 0px -20px 0px' }
+                );
+
+                const elements = document.querySelectorAll('.reveal-element');
+                elements.forEach((el) => observer.observe(el));
+
+                return () => observer.disconnect();
+            }, [siswa, capaian, baganStruktur, galeri]);
+
+            const scrollToSection = (id) => {
+                setActiveNav(id);
+                const target = document.getElementById(id);
+                if (target) {
+                    const yOffset = -90;
+                    const y = target.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                    window.scrollTo({ top: y, behavior: 'smooth' });
+                }
+            };
+
+            const showToast = (message, type = 'success') => {
+                setToast({ message, type });
+                setTimeout(() => setToast(null), 3000);
+            };
+
+            const handleFileUpload = (e, callback) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        callback(reader.result);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+
+            const openModal = (type, item = null) => {
+                setModalType(type);
+                setSelectedItem(item);
+                if (type === 'edit_wali') {
+                    setTempWaliFoto(waliKelas.foto);
+                } else if (type === 'edit_bagan') {
+                    setTempBaganFotos({
+                        wali: baganStruktur.wali.foto,
+                        p0: baganStruktur.pimpinan[0]?.foto || '',
+                        p1: baganStruktur.pimpinan[1]?.foto || '',
+                        i0: baganStruktur.inti[0]?.foto || '',
+                        i1: baganStruktur.inti[1]?.foto || '',
+                        d0: baganStruktur.divisi[0]?.foto || '',
+                        d1: baganStruktur.divisi[1]?.foto || '',
+                        d2: baganStruktur.divisi[2]?.foto || '',
+                        d3: baganStruktur.divisi[3]?.foto || ''
+                    });
+                } else if (type === 'add_capaian') {
+                    setTempCapaianFoto('https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=600&q=80');
+                } else if (type === 'add_galeri') {
+                    setTempGaleriFoto('');
+                }
+            };
+
+            const currentDayAttendance = useMemo(() => {
+                return attendanceRecords[attendanceDate] || {};
+            }, [attendanceRecords, attendanceDate]);
+
+            const handleAttendanceChange = (studentId, status) => {
+                setAttendanceRecords(prev => ({
+                    ...prev,
+                    [attendanceDate]: {
+                        ...(prev[attendanceDate] || {}),
+                        [studentId]: status
+                    }
+                }));
+            };
+
+            const markAllHadir = () => {
+                const updated = {};
+                siswa.forEach(s => { updated[s.id] = 'Hadir'; });
+                setAttendanceRecords(prev => ({
+                    ...prev,
+                    [attendanceDate]: updated
+                }));
+                showToast(`Semua ${siswa.length} siswa berhasil ditandai HADIR!`);
+            };
+
+            const attendanceStats = useMemo(() => {
+                let hadir = 0, izin = 0, sakit = 0, alpa = 0;
+                siswa.forEach(s => {
+                    const st = currentDayAttendance[s.id] || 'Hadir';
+                    if (st === 'Hadir') hadir++;
+                    else if (st === 'Izin') izin++;
+                    else if (st === 'Sakit') sakit++;
+                    else if (st === 'Alpa') alpa++;
+                });
+                const total = siswa.length || 1;
+                return {
+                    hadir, izin, sakit, alpa, total,
+                    persentase: Math.round((hadir / total) * 100)
+                };
+            }, [siswa, currentDayAttendance]);
+
+            return (
+                <div className="min-h-screen flex flex-col bg-[#f8fafc] text-slate-900 font-sans">
+                    <header className="sticky top-0 z-40 glass-nav shadow-sm transition-all">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+                            <div className="flex items-center space-x-3 cursor-pointer" onClick={() => scrollToSection('overview')}>
+                                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-sky-400 p-[2px] shadow-lg shadow-blue-500/20">
+                                    <div className="w-full h-full bg-white rounded-2xl flex items-center justify-center font-extrabold text-blue-600 text-sm">
+                                        2D
+                                    </div>
+                                </div>
+                                <div>
+                                    <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
+                                        MU'ALLIMIN <span className="text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold border border-blue-200">KELAS 2D</span>
+                                    </h1>
+                                    <p className="text-[11px] text-slate-500 font-medium hidden sm:block">Madrasah Mu'allimin Muhammadiyah Yogyakarta</p>
+                                </div>
+                            </div>
+
+                            <nav className="hidden lg:flex items-center space-x-1 bg-slate-100/80 p-1.5 rounded-full border border-slate-200/80">
+                                {NAV_ITEMS.map(nav => (
+                                    <button
+                                        key={nav.id}
+                                        onClick={() => scrollToSection(nav.id)}
+                                        className={`px-3.5 py-2 rounded-full text-xs font-semibold transition-all duration-300 ${
+                                            activeNav === nav.id
+                                                ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
+                                                : 'text-slate-600 hover:text-blue-600 hover:bg-slate-200/50'
+                                        }`}
+                                    >
+                                        {nav.label}
+                                    </button>
+                                ))}
+                            </nav>
+
+                            <div className="flex items-center space-x-2 sm:space-x-3">
+                                <span
+                                    className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold border ${
+                                        isOnline
+                                            ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                            : 'bg-slate-100 text-slate-500 border-slate-200'
+                                    }`}
+                                    title={isOnline ? "Terhubung ke database online" : "Menyimpan di penyimpanan lokal browser"}
+                                >
+                                    <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-blue-500 animate-pulse' : 'bg-slate-400'}`}></span>
+                                    {isOnline ? 'Online Sync' : 'Offline Mode'}
+                                </span>
+
+                                <button
+                                    onClick={() => {
+                                        setEditMode(!editMode);
+                                        showToast(editMode ? "Mode Edit Dinonaktifkan" : "Mode Edit Aktif!", editMode ? "info" : "success");
+                                    }}
+                                    className={`px-3 sm:px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 transition-all border ${
+                                        editMode
+                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-300 shadow-sm'
+                                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 shadow-sm'
+                                    }`}
+                                >
+                                    <span className={`w-2.5 h-2.5 rounded-full ${editMode ? 'bg-emerald-500 animate-ping' : 'bg-slate-400'}`}></span>
+                                    {editMode ? 'Edit: ON' : 'Preview'}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="lg:hidden flex overflow-x-auto px-4 py-2 bg-white/80 border-t border-slate-200/80 gap-2 scrollbar-none">
+                            {NAV_ITEMS.map(nav => (
+                                <button
+                                    key={nav.id}
+                                    onClick={() => scrollToSection(nav.id)}
+                                    className={`px-3 py-1.5 rounded-full text-xs whitespace-nowrap font-medium transition-all ${
+                                        activeNav === nav.id
+                                            ? 'bg-blue-600 text-white shadow-sm'
+                                            : 'bg-slate-100 text-slate-600'
+                                    }`}
+                                >
+                                    {nav.label}
+                                </button>
+                            ))}
+                        </div>
+                    </header>
+
+                    {toast && (
+                        <div className="fixed bottom-6 right-6 z-50 animate-bounce">
+                            <div className={`px-5 py-3 rounded-2xl shadow-xl glass-panel border border-slate-200 text-xs font-semibold flex items-center gap-3 ${
+                                toast.type === 'error' ? 'text-rose-600' : 'text-emerald-700'
+                            }`}>
+                                <div className={`w-2.5 h-2.5 rounded-full ${toast.type === 'error' ? 'bg-rose-500' : 'bg-emerald-500'}`}></div>
+                                <span>{toast.message}</span>
+                            </div>
+                        </div>
+                    )}
+
+                    <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+                        <section id="overview" className="relative overflow-hidden rounded-3xl glass-panel p-8 md:p-12 border border-slate-200/90 shadow-2xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white reveal-element">
+                            <div className="absolute top-0 right-0 w-full h-full bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.25),transparent_50%)] pointer-events-none"></div>
+
+                            <div className="relative z-10 grid lg:grid-cols-12 gap-10 items-center">
+                                <div className="lg:col-span-6 space-y-6 reveal-element reveal-delay-100">
+                                    <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-blue-500/20 border border-blue-400/40 text-blue-200 text-xs font-extrabold tracking-widest uppercase backdrop-blur-md shadow-inner">
+                                        <span className="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span>
+                                        KADER TINGKAT II D • {siswa.length} SANTRI MU'ALLIMIN
+                                    </div>
+                                    
+                                    <div className="space-y-2">
+                                        <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-none text-white drop-shadow-md font-sans">
+                                            WELCOME TO OUR CLASS
+                                        </h2>
+                                        <div className="h-1.5 w-28 bg-gradient-to-r from-blue-500 to-sky-400 rounded-full"></div>
+                                    </div>
+
+                                    <p className="text-slate-300 text-sm sm:text-base font-normal leading-relaxed tracking-wide">
+                                        Simbol wibawa, loyalitas tanpa batas, dan keunggulan akademis. Wadah resmi perjuangan serta ukhuwah para <strong className="text-white font-semibold">{siswa.length} Santri Kelas 2D Madrasah Mu'allimin Muhammadiyah Yogyakarta</strong> dalam membentuk kader pemimpin bertakwa dan berintegritas.
+                                    </p>
+
+                                    <div className="pt-2 flex flex-wrap gap-4 items-center">
+                                        <button 
+                                            onClick={() => scrollToSection('presensi')}
+                                            className="samsung-btn-primary px-7 py-3.5 rounded-full text-white text-xs font-bold tracking-wider uppercase flex items-center gap-2.5 shadow-lg shadow-blue-500/30 hover:scale-105 transition-all"
+                                        >
+                                            Presensi Kehadiran ({siswa.length} Siswa)
+                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                                        </button>
+                                        <button 
+                                            onClick={() => scrollToSection('galeri')}
+                                            className="px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold tracking-wider uppercase backdrop-blur-md transition-all shadow-sm hover:scale-105"
+                                        >
+                                            Galeri Foto Kelas
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="lg:col-span-6 reveal-element reveal-delay-200">
+                                    <div className="relative rounded-3xl overflow-hidden border-2 border-white/20 shadow-2xl bg-slate-800/80 group h-80 sm:h-96">
+                                        {HERO_SLIDES.map((slide, idx) => (
+                                            <div 
+                                                key={slide.id}
+                                                className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                                                    idx === currentSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'
+                                                }`}
+                                            >
+                                                <img 
+                                                    src={slide.url} 
+                                                    alt={slide.caption}
+                                                    className="w-full h-full object-cover transform scale-105 transition-transform duration-700 hover:scale-100"
+                                                />
+                                                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
+                                                <div className="absolute bottom-5 left-6 right-6 text-white space-y-1">
+                                                    <span className="text-[10px] font-bold uppercase tracking-widest text-sky-400 bg-slate-900/60 px-2.5 py-1 rounded-full border border-sky-400/30 inline-block backdrop-blur-md">
+                                                        Foto Santri 2D
+                                                    </span>
+                                                    <h3 className="text-base sm:text-lg font-extrabold tracking-tight">{slide.caption}</h3>
+                                                    <p className="text-xs text-slate-300 font-medium">{slide.sub}</p>
+                                                </div>
+                                            </div>
+                                        ))}
+
+                                        <button 
+                                            onClick={() => setCurrentSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+                                            className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-slate-900/60 hover:bg-slate-900 border border-white/30 text-white flex items-center justify-center backdrop-blur-md transition-all"
+                                        >
+                                            ❮
+                                        </button>
+                                        <button 
+                                            onClick={() => setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-slate-900/60 hover:bg-slate-900 border border-white/30 text-white flex items-center justify-center backdrop-blur-md transition-all"
+                                        >
+                                            ❯
+                                        </button>
+
+                                        <div className="absolute top-4 right-4 z-20 flex space-x-1.5 bg-slate-900/60 px-3 py-1.5 rounded-full border border-white/20 backdrop-blur-md">
+                                            {HERO_SLIDES.map((_, i) => (
+                                                <button 
+                                                    key={i}
+                                                    onClick={() => setCurrentSlide(i)}
+                                                    className={`w-2.5 h-2.5 rounded-full transition-all ${
+                                                        i === currentSlide ? 'bg-blue-400 w-5' : 'bg-white/40 hover:bg-white'
+                                                    }`}
+                                                ></button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section className="glass-panel p-8 rounded-3xl border border-slate-200 bg-white shadow-xl space-y-6 reveal-element">
+                            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 border-b border-slate-100 pb-4">
+                                <div>
+                                    <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">Ringkasan Statistik & Akses Fitur Kelas</h3>
+                                    <p className="text-xs text-slate-500">Informasi utama performa & data {siswa.length} Santri Kelas 2D</p>
+                                </div>
+                                <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-bold text-xs border border-blue-200 w-fit">
+                                    {isOnline ? 'Real-Time Online' : 'Penyimpanan Lokal'}
+                                </span>
+                            </div>
+
+                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+                                <div 
+                                    onClick={() => scrollToSection('siswa')}
+                                    className="glass-panel p-6 rounded-3xl border border-slate-200/90 text-center hover:shadow-lg transition-all bg-gradient-to-br from-white to-slate-50/80 cursor-pointer group hover:-translate-y-1"
+                                >
+                                    <div className="w-10 h-10 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mx-auto mb-3 font-bold group-hover:scale-110 transition-transform">
+                                        👥
+                                    </div>
+                                    <p className="text-3xl font-black text-slate-900">{siswa.length}</p>
+                                    <p className="text-[11px] text-slate-500 mt-1 uppercase tracking-wider font-extrabold">Total Siswa Aktif</p>
+                                </div>
+
+                                <div 
+                                    onClick={() => scrollToSection('capaian')}
+                                    className="glass-panel p-6 rounded-3xl border border-slate-200/90 text-center hover:shadow-lg transition-all bg-gradient-to-br from-white to-sky-50/50 cursor-pointer group hover:-translate-y-1"
+                                >
+                                    <div className="w-10 h-10 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center mx-auto mb-3 font-bold group-hover:scale-110 transition-transform">
+                                        🏆
+                                    </div>
+                                    <p className="text-3xl font-black text-sky-600">{capaian.length}</p>
+                                    <p className="text-[11px] text-slate-500 mt-1 uppercase tracking-wider font-extrabold">Prestasi Juara</p>
+                                </div>
+
+                                <div 
+                                    onClick={() => scrollToSection('presensi')}
+                                    className="glass-panel p-6 rounded-3xl border border-slate-200/90 text-center hover:shadow-lg transition-all bg-gradient-to-br from-white to-emerald-50/50 cursor-pointer group hover:-translate-y-1"
+                                >
+                                    <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3 font-bold group-hover:scale-110 transition-transform">
+                                        ✅
+                                    </div>
+                                    <p className="text-3xl font-black text-emerald-600">{attendanceStats.persentase}%</p>
+                                    <p className="text-[11px] text-slate-500 mt-1 uppercase tracking-wider font-extrabold">Kehadiran Hari Ini</p>
+                                </div>
+
+                                <div 
+                                    onClick={() => scrollToSection('galeri')}
+                                    className="glass-panel p-6 rounded-3xl border border-slate-200/90 text-center hover:shadow-lg transition-all bg-gradient-to-br from-white to-indigo-50/50 cursor-pointer group hover:-translate-y-1"
+                                >
+                                    <div className="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3 font-bold group-hover:scale-110 transition-transform">
+                                        📸
+                                    </div>
+                                    <p className="text-3xl font-black text-indigo-600">{galeri.length}</p>
+                                    <p className="text-[11px] text-slate-500 mt-1 uppercase tracking-wider font-extrabold">Foto Galeri</p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section id="wali" className="space-y-6 pt-4 reveal-element">
+                            <div className="flex justify-between items-center">
+                                <div>
+                                    <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Profil Wali Kelas</h2>
+                                    <p className="text-xs text-slate-500 mt-0.5">Pembimbing utama Kelas 2D ({siswa.length} Santri)</p>
+                                </div>
+                                {editMode && (
+                                    <button 
+                                        onClick={() => openModal('edit_wali')}
+                                        className="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-md transition-all"
+                                    >
+                                        Edit Profil Wali Kelas
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="glass-panel rounded-3xl p-8 border border-slate-200 grid md:grid-cols-12 gap-8 items-center bg-white shadow-sm">
+                                <div className="md:col-span-5 flex flex-col items-center text-center reveal-element reveal-delay-100">
+                                    <img 
+                                        src={waliKelas.foto} 
+                                        alt={waliKelas.nama}
+                                        className="w-48 h-48 rounded-3xl object-cover border-4 border-blue-100 shadow-lg mb-4 hover:scale-105 transition-transform duration-500"
+                                    />
+                                    <h3 className="text-xl font-extrabold text-slate-900">{waliKelas.nama}</h3>
+                                </div>
+
+                                <div className="md:col-span-7 space-y-4 reveal-element reveal-delay-200">
+                                    <div className="p-6 rounded-2xl bg-gradient-to-r from-blue-50/80 to-sky-50/50 border border-blue-100 shadow-sm">
+                                        <h4 className="text-[11px] font-bold uppercase tracking-wider text-blue-700 mb-2">Motto & Pesan Wali Kelas</h4>
+                                        <p className="text-base text-slate-800 italic font-medium leading-relaxed">
+                                            "{waliKelas.motto}"
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section id="struktur" className="space-y-8 pt-4 reveal-element">
+                            <div className="flex justify-between items-center">
+                                <div>
+                                    <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Struktur Kelas 2D</h2>
+                                    <p className="text-xs text-slate-500 mt-0.5">Bagan Organisasi Pengurus Kelas 2D</p>
+                                </div>
+                                {editMode && (
+                                    <button 
+                                        onClick={() => openModal('edit_bagan')}
+                                        className="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-md transition-all flex items-center gap-1.5"
+                                    >
+                                        ✏️ Edit Nama & Foto Bagan
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="glass-panel p-6 sm:p-10 rounded-3xl border border-slate-200 bg-white shadow-sm space-y-10">
+                                <div className="flex flex-col items-center reveal-element">
+                                    <div className="w-full max-w-sm p-4 rounded-2xl bg-blue-600 text-white shadow-xl shadow-blue-600/20 text-center relative hover:scale-105 transition-transform">
+                                        <span className="px-3 py-1 rounded-full bg-white/20 text-white text-[10px] uppercase font-extrabold tracking-wider">
+                                            Wali Kelas
+                                        </span>
+                                        <div className="mt-3 flex items-center justify-center space-x-3">
+                                            <img src={baganStruktur.wali.foto} alt="Wali Kelas" className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm"/>
+                                            <div className="text-left">
+                                                <h4 className="text-sm font-extrabold">{baganStruktur.wali.nama}</h4>
+                                                <p className="text-[11px] text-blue-100">Pembimbing Kelas</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="w-0.5 h-8 bg-blue-300 my-1"></div>
+                                </div>
+
+                                <div className="space-y-2 reveal-element reveal-delay-100">
+                                    <div className="text-center">
+                                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Pimpinan Kelas</span>
+                                    </div>
+                                    <div className="grid sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
+                                        {baganStruktur.pimpinan.map((p) => (
+                                            <div key={p.id} className="p-4 rounded-2xl border-2 border-blue-200 bg-blue-50/40 text-center flex items-center space-x-3 shadow-sm hover:border-blue-500 transition-all">
+                                                <img src={p.foto} alt={p.jabatan} className="w-12 h-12 rounded-xl object-cover border border-slate-200"/>
+                                                <div className="text-left">
+                                                    <span className="text-[10px] uppercase font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full">{p.jabatan}</span>
+                                                    <h5 className="text-xs font-extrabold text-slate-900 mt-1">{p.nama}</h5>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="w-0.5 h-8 bg-slate-300 mx-auto"></div>
+                                </div>
+
+                                <div className="space-y-2 reveal-element reveal-delay-200">
+                                    <div className="text-center">
+                                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Pengurus Inti</span>
+                                    </div>
+                                    <div className="grid sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
+                                        {baganStruktur.inti.map((i) => (
+                                            <div key={i.id} className="p-4 rounded-2xl border border-slate-200 bg-slate-50 text-center flex items-center space-x-3 shadow-sm hover:border-blue-400 transition-all">
+                                                <img src={i.foto} alt={i.jabatan} className="w-12 h-12 rounded-xl object-cover border border-slate-200"/>
+                                                <div className="text-left">
+                                                    <span className="text-[10px] uppercase font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-full">{i.jabatan}</span>
+                                                    <h5 className="text-xs font-extrabold text-slate-900 mt-1">{i.nama}</h5>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="w-0.5 h-8 bg-slate-300 mx-auto"></div>
+                                </div>
+
+                                <div className="space-y-3 reveal-element reveal-delay-300">
+                                    <div className="text-center">
+                                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Divisi-Divisi Pelaksana</span>
+                                    </div>
+                                    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                        {baganStruktur.divisi.map((d) => (
+                                            <div key={d.id} className="p-4 rounded-2xl border border-slate-200 bg-white text-center flex flex-col items-center shadow-sm hover:shadow-md hover:border-blue-400 transition-all">
+                                                <img src={d.foto} alt={d.jabatan} className="w-14 h-14 rounded-2xl object-cover border border-slate-200 mb-2"/>
+                                                <span className="text-[10px] uppercase font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">{d.jabatan}</span>
+                                                <h5 className="text-xs font-extrabold text-slate-900 mt-1.5">{d.nama}</h5>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section id="siswa" className="space-y-6 pt-4 reveal-element">
+                            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                                <div>
+                                    <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Daftar Anggota Kelas 2D</h2>
+                                    <p className="text-xs text-slate-500 mt-0.5">Total {siswa.length} Santri Aktif</p>
+                                </div>
+                                {editMode && (
+                                    <button 
+                                        onClick={() => openModal('add_siswa')}
+                                        className="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-md transition-all self-start sm:self-auto"
+                                    >
+                                        + Tambah Santri Baru
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="glass-panel rounded-3xl border border-slate-200 overflow-hidden bg-white shadow-sm reveal-element reveal-delay-100">
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left text-xs text-slate-700">
+                                        <thead className="bg-slate-50 text-[11px] uppercase font-bold text-slate-500 border-b border-slate-200">
+                                            <tr>
+                                                <th className="px-6 py-4 w-16">No</th>
+                                                <th className="px-6 py-4">Nama Lengkap</th>
+                                                <th className="px-6 py-4">Panggilan</th>
+                                                <th className="px-6 py-4">Hobi & Minat</th>
+                                                {editMode && <th className="px-6 py-4 text-right">Aksi</th>}
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-100">
+                                            {siswa.map((s, idx) => (
+                                                <tr key={s.id} className="hover:bg-blue-50/40 transition-all">
+                                                    <td className="px-6 py-4 font-mono font-bold text-slate-400">{idx + 1}</td>
+                                                    <td className="px-6 py-4 font-extrabold text-slate-900 text-sm">{s.nama}</td>
+                                                    <td className="px-6 py-4 text-slate-600 font-semibold">{s.panggilan}</td>
+                                                    <td className="px-6 py-4 text-slate-500">{s.hobi}</td>
+                                                    {editMode && (
+                                                        <td className="px-6 py-4 text-right space-x-2">
+                                                            <button 
+                                                                onClick={() => openModal('edit_siswa', s)}
+                                                                className="font-bold text-blue-600 hover:underline"
+                                                            >
+                                                                Edit
+                                                            </button>
+                                                            <button 
+                                                                onClick={() => {
+                                                                    setSiswa(siswa.filter(item => item.id !== s.id));
+                                                                    showToast("Data santri berhasil dihapus.");
+                                                                }}
+                                                                className="font-bold text-rose-600 hover:underline"
+                                                            >
+                                                                Hapus
+                                                            </button>
+                                                        </td>
+                                                    )}
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section id="capaian" className="space-y-6 pt-4 reveal-element">
+                            <div className="flex justify-between items-center">
+                                <div>
+                                    <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Capaian & Prestasi Kelas 2D</h2>
+                                    <p className="text-xs text-slate-500 mt-0.5">Daftar kebanggaan karya & prestasi santri Kelas 2D</p>
+                                </div>
+                                {editMode && (
+                                    <button 
+                                        onClick={() => openModal('add_capaian')}
+                                        className="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-md transition-all"
+                                    >
+                                        + Tambah Prestasi
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="grid md:grid-cols-3 gap-6">
+                                {capaian.map((c, idx) => (
+                                    <div 
+                                        key={c.id} 
+                                        className={`glass-panel rounded-3xl overflow-hidden border border-slate-200 bg-white flex flex-col justify-between hover:border-blue-400 hover:shadow-xl transition-all group reveal-element reveal-delay-${((idx % 3) + 1) * 100}`}
+                                    >
+                                        <div className="relative h-44 overflow-hidden">
+                                            <img 
+                                                src={c.foto} 
+                                                alt={c.judul}
+                                                className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
+                                            />
+                                            <div className="absolute top-4 left-4">
+                                                <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-blue-700 text-xs font-bold border border-slate-200 shadow-sm">
+                                                    {c.kategori}
+                                                </span>
+                                            </div>
+                                            {editMode && (
+                                                <button 
+                                                    onClick={() => {
+                                                        setCapaian(capaian.filter(item => item.id !== c.id));
+                                                        showToast("Prestasi dihapus.");
+                                                    }}
+                                                    className="absolute top-4 right-4 px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-bold shadow-md"
+                                                >
+                                                    Hapus
+                                                </button>
+                                            )}
+                                        </div>
+
+                                        <div className="p-5 space-y-3">
+                                            <div className="flex justify-between items-start">
+                                                <h3 className="text-sm font-extrabold text-slate-900 leading-snug">{c.judul}</h3>
+                                                <span className="text-[11px] font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">{c.tahun}</span>
+                                            </div>
+                                            <p className="text-xs text-blue-600 font-extrabold">{c.pemenang}</p>
+                                            <div className="pt-2 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100">
+                                                <span>Tingkat: <strong className="text-slate-800">{c.tingkat}</strong></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+
+                        <section id="presensi" className="space-y-6 pt-4 reveal-element">
+                            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                                <div>
+                                    <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Sistem Presensi Siswa 2D</h2>
+                                    <p className="text-xs text-slate-500 mt-0.5">Pencatatan kehadiran harian {siswa.length} santri (tersimpan otomatis)</p>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <input 
+                                        type="date" 
+                                        value={attendanceDate}
+                                        onChange={(e) => setAttendanceDate(e.target.value)}
+                                        className="bg-white border border-slate-300 rounded-full px-4 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-600 shadow-sm"
+                                    />
+                                    <button 
+                                        onClick={markAllHadir}
+                                        className="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition-all"
+                                    >
+                                        Tandai Semua Hadir ({siswa.length})
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 reveal-element reveal-delay-100">
+                                <div className="glass-panel p-4 rounded-3xl text-center border border-slate-200 bg-white shadow-sm">
+                                    <p className="text-xs text-slate-500 font-bold">Total Siswa</p>
+                                    <p className="text-2xl font-extrabold text-slate-900 mt-1">{attendanceStats.total}</p>
+                                </div>
+                                <div className="glass-panel p-4 rounded-3xl text-center border border-emerald-200 bg-emerald-50/50 shadow-sm">
+                                    <p className="text-xs text-emerald-700 font-bold">Hadir</p>
+                                    <p className="text-2xl font-extrabold text-emerald-700 mt-1">{attendanceStats.hadir}</p>
+                                </div>
+                                <div className="glass-panel p-4 rounded-3xl text-center border border-amber-200 bg-amber-50/50 shadow-sm">
+                                    <p className="text-xs text-amber-700 font-bold">Izin</p>
+                                    <p className="text-2xl font-extrabold text-amber-700 mt-1">{attendanceStats.izin}</p>
+                                </div>
+                                <div className="glass-panel p-4 rounded-3xl text-center border border-blue-200 bg-blue-50/50 shadow-sm">
+                                    <p className="text-xs text-blue-700 font-bold">Sakit</p>
+                                    <p className="text-2xl font-extrabold text-blue-700 mt-1">{attendanceStats.sakit}</p>
+                                </div>
+                                <div className="glass-panel p-4 rounded-3xl text-center border border-rose-200 bg-rose-50/50 shadow-sm col-span-2 sm:col-span-1">
+                                    <p className="text-xs text-rose-700 font-bold">Alpa</p>
+                                    <p className="text-2xl font-extrabold text-rose-700 mt-1">{attendanceStats.alpa}</p>
+                                </div>
+                            </div>
+
+                            <div className="glass-panel rounded-3xl border border-slate-200 overflow-hidden bg-white shadow-sm reveal-element reveal-delay-200">
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left text-xs text-slate-700">
+                                        <thead className="bg-slate-50 text-[11px] uppercase font-bold text-slate-500 border-b border-slate-200">
+                                            <tr>
+                                                <th className="px-6 py-4 w-16">No</th>
+                                                <th className="px-6 py-4">Nama Siswa</th>
+                                                <th className="px-6 py-4 text-center">Status Kehadiran ({attendanceDate})</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-100">
+                                            {siswa.map((s, idx) => {
+                                                const status = currentDayAttendance[s.id] || 'Hadir';
+                                                return (
+                                                    <tr key={s.id} className="hover:bg-blue-50/30 transition-all">
+                                                        <td className="px-6 py-4 text-slate-400 font-mono font-bold">{idx + 1}</td>
+                                                        <td className="px-6 py-4 font-extrabold text-slate-900 text-sm">{s.nama}</td>
+                                                        <td className="px-6 py-4">
+                                                            <div className="flex justify-center items-center gap-2">
+                                                                {['Hadir', 'Izin', 'Sakit', 'Alpa'].map((st) => {
+                                                                    const isSelected = status === st;
+                                                                    let activeClass = '';
+                                                                    if (st === 'Hadir') activeClass = isSelected ? 'bg-emerald-600 text-white font-bold shadow-md' : 'bg-slate-100 text-slate-600 hover:text-emerald-700';
+                                                                    if (st === 'Izin') activeClass = isSelected ? 'bg-amber-600 text-white font-bold shadow-md' : 'bg-slate-100 text-slate-600 hover:text-amber-700';
+                                                                    if (st === 'Sakit') activeClass = isSelected ? 'bg-blue-600 text-white font-bold shadow-md' : 'bg-slate-100 text-slate-600 hover:text-blue-700';
+                                                                    if (st === 'Alpa') activeClass = isSelected ? 'bg-rose-600 text-white font-bold shadow-md' : 'bg-slate-100 text-slate-600 hover:text-rose-700';
+
+                                                                    return (
+                                                                        <button
+                                                                            key={st}
+                                                                            onClick={() => handleAttendanceChange(s.id, st)}
+                                                                            className={`px-3.5 py-1.5 rounded-full text-xs transition-all border border-slate-200 ${activeClass}`}
+                                                                        >
+                                                                            {st}
+                                                                        </button>
+                                                                    );
+                                                                })}
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section id="galeri" className="space-y-6 pt-4 reveal-element">
+                            <div className="flex justify-between items-center">
+                                <div>
+                                    <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Galeri Foto Kelas 2D</h2>
+                                    <p className="text-xs text-slate-500 mt-0.5">Dokumentasi Wali Kelas, Ketua, Wakil, Pengurus, & Kegiatan {siswa.length} Santri (Klik untuk memperbesar)</p>
+                                </div>
+                                {editMode && (
+                                    <button 
+                                        onClick={() => openModal('add_galeri')}
+                                        className="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-md transition-all"
+                                    >
+                                        + Tambah Foto Galeri
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                {galeri.map((g, idx) => (
+                                    <div 
+                                        key={g.id} 
+                                        onClick={() => setLightboxIndex(idx)}
+                                        className={`glass-panel rounded-3xl overflow-hidden border border-slate-200 bg-white group hover:shadow-2xl hover:border-blue-400 cursor-pointer transition-all reveal-element reveal-delay-${((idx % 4) + 1) * 100}`}
+                                    >
+                                        <div className="relative h-56 overflow-hidden">
+                                            <img 
+                                                src={g.foto} 
+                                                alt={g.judul} 
+                                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                            />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/20 to-transparent opacity-90 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                                <div className="w-12 h-12 rounded-full bg-white/25 backdrop-blur-md border border-white/40 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 scale-75 group-hover:scale-100 transition-all duration-300 shadow-xl">
+                                                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
+                                                </div>
+                                            </div>
+                                            <div className="absolute bottom-3 left-4 right-4 text-white">
+                                                <span className="text-[10px] uppercase font-extrabold text-sky-300 tracking-wider block">{g.judul}</span>
+                                                <p className="text-xs font-extrabold truncate">{g.subjudul}</p>
+                                            </div>
+                                            {editMode && (
+                                                <button 
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        setGaleri(galeri.filter(item => item.id !== g.id));
+                                                        showToast("Foto galeri dihapus.");
+                                                    }}
+                                                    className="absolute top-3 right-3 px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-bold shadow-md hover:bg-rose-700 transition-all"
+                                                >
+                                                    Hapus
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+
+                    </main>
+
+                    {modalType && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4 overflow-y-auto">
+                            <div className="glass-panel max-w-2xl w-full rounded-3xl p-6 border border-slate-200 bg-white shadow-2xl relative my-8 max-h-[90vh] overflow-y-auto">
+                                <button 
+                                    type="button"
+                                    onClick={() => { setModalType(null); setSelectedItem(null); }}
+                                    className="absolute top-5 right-5 text-slate-400 hover:text-slate-800 font-bold z-10 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"
+                                >
+                                    ✕
+                                </button>
+
+                                {modalType === 'edit_bagan' && (
+                                    <form onSubmit={(e) => {
+                                        e.preventDefault();
+                                        const form = e.target;
+                                        setBaganStruktur({
+                                            wali: { ...baganStruktur.wali, nama: form.wali_nama.value, foto: tempBaganFotos.wali || baganStruktur.wali.foto },
+                                            pimpinan: [
+                                                { ...baganStruktur.pimpinan[0], nama: form.p0_nama.value, foto: tempBaganFotos.p0 || baganStruktur.pimpinan[0].foto },
+                                                { ...baganStruktur.pimpinan[1], nama: form.p1_nama.value, foto: tempBaganFotos.p1 || baganStruktur.pimpinan[1].foto }
+                                            ],
+                                            inti: [
+                                                { ...baganStruktur.inti[0], nama: form.i0_nama.value, foto: tempBaganFotos.i0 || baganStruktur.inti[0].foto },
+                                                { ...baganStruktur.inti[1], nama: form.i1_nama.value, foto: tempBaganFotos.i1 || baganStruktur.inti[1].foto }
+                                            ],
+                                            divisi: [
+                                                { ...baganStruktur.divisi[0], nama: form.d0_nama.value, foto: tempBaganFotos.d0 || baganStruktur.divisi[0].foto },
+                                                { ...baganStruktur.divisi[1], nama: form.d1_nama.value, foto: tempBaganFotos.d1 || baganStruktur.divisi[1].foto },
+                                                { ...baganStruktur.divisi[2], nama: form.d2_nama.value, foto: tempBaganFotos.d2 || baganStruktur.divisi[2].foto },
+                                                { ...baganStruktur.divisi[3], nama: form.d3_nama.value, foto: tempBaganFotos.d3 || baganStruktur.divisi[3].foto }
+                                            ]
+                                        });
+                                        setModalType(null);
+                                        showToast("Struktur Kelas berhasil diperbarui!");
+                                    }} className="space-y-6">
+                                        <div className="border-b border-slate-100 pb-3">
+                                            <h3 className="text-lg font-extrabold text-slate-900">Edit Bagan Struktur Organisasi Kelas</h3>
+                                            <p className="text-xs text-slate-500">Ubah nama & foto jabatan struktur Kelas 2D</p>
+                                        </div>
+
+                                        <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-100 space-y-3">
+                                            <span className="text-xs font-extrabold text-blue-700 uppercase tracking-wider block">Wali Kelas</span>
+                                            <div className="grid sm:grid-cols-12 gap-3 items-center">
+                                                <div className="sm:col-span-7">
+                                                    <label className="text-[11px] text-slate-500 font-bold block mb-1">Nama Lengkap</label>
+                                                    <input name="wali_nama" defaultValue={baganStruktur.wali.nama} required className="w-full bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-900 font-semibold" />
+                                                </div>
+                                                <div className="sm:col-span-5 flex items-center gap-2">
+                                                    <img src={tempBaganFotos.wali || baganStruktur.wali.foto} className="w-10 h-10 rounded-xl object-cover border border-slate-300 flex-shrink-0" />
+                                                    <input 
+                                                        type="file" 
+                                                        accept="image/*"
+                                                        onChange={(e) => handleFileUpload(e, (res) => setTempBaganFotos(prev => ({ ...prev, wali: res })))}
+                                                        className="w-full text-[10px] text-slate-500 file:py-1 file:px-2.5 file:rounded-full file:border-0 file:text-[10px] file:font-bold file:bg-blue-600 file:text-white cursor-pointer"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                                            <span className="text-xs font-extrabold text-slate-700 uppercase tracking-wider block">Pimpinan Kelas</span>
+                                            {baganStruktur.pimpinan.map((p, idx) => {
+                                                const key = `p${idx}`;
+                                                return (
+                                                    <div key={p.id} className="grid sm:grid-cols-12 gap-3 items-center border-t border-slate-200/60 pt-3 first:border-t-0 first:pt-0">
+                                                        <div className="sm:col-span-7">
+                                                            <label className="text-[11px] text-slate-500 font-bold block mb-1">{p.jabatan}</label>
+                                                            <input name={`${key}_nama`} defaultValue={p.nama} required className="w-full bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-900 font-semibold" />
+                                                        </div>
+                                                        <div className="sm:col-span-5 flex items-center gap-2">
+                                                            <img src={tempBaganFotos[key] || p.foto} className="w-10 h-10 rounded-xl object-cover border border-slate-300 flex-shrink-0" />
+                                                            <input 
+                                                                type="file" 
+                                                                accept="image/*"
+                                                                onChange={(e) => handleFileUpload(e, (res) => setTempBaganFotos(prev => ({ ...prev, [key]: res })))}
+                                                                className="w-full text-[10px] text-slate-500 file:py-1 file:px-2.5 file:rounded-full file:border-0 file:text-[10px] file:font-bold file:bg-blue-600 file:text-white cursor-pointer"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+
+                                        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                                            <span className="text-xs font-extrabold text-slate-700 uppercase tracking-wider block">Pengurus Inti</span>
+                                            {baganStruktur.inti.map((i, idx) => {
+                                                const key = `i${idx}`;
+                                                return (
+                                                    <div key={i.id} className="grid sm:grid-cols-12 gap-3 items-center border-t border-slate-200/60 pt-3 first:border-t-0 first:pt-0">
+                                                        <div className="sm:col-span-7">
+                                                            <label className="text-[11px] text-slate-500 font-bold block mb-1">{i.jabatan}</label>
+                                                            <input name={`${key}_nama`} defaultValue={i.nama} required className="w-full bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-900 font-semibold" />
+                                                        </div>
+                                                        <div className="sm:col-span-5 flex items-center gap-2">
+                                                            <img src={tempBaganFotos[key] || i.foto} className="w-10 h-10 rounded-xl object-cover border border-slate-300 flex-shrink-0" />
+                                                            <input 
+                                                                type="file" 
+                                                                accept="image/*"
+                                                                onChange={(e) => handleFileUpload(e, (res) => setTempBaganFotos(prev => ({ ...prev, [key]: res })))}
+                                                                className="w-full text-[10px] text-slate-500 file:py-1 file:px-2.5 file:rounded-full file:border-0 file:text-[10px] file:font-bold file:bg-blue-600 file:text-white cursor-pointer"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+
+                                        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                                            <span className="text-xs font-extrabold text-slate-700 uppercase tracking-wider block">Divisi-Divisi</span>
+                                            {baganStruktur.divisi.map((d, idx) => {
+                                                const key = `d${idx}`;
+                                                return (
+                                                    <div key={d.id} className="grid sm:grid-cols-12 gap-3 items-center border-t border-slate-200/60 pt-3 first:border-t-0 first:pt-0">
+                                                        <div className="sm:col-span-7">
+                                                            <label className="text-[11px] text-slate-500 font-bold block mb-1">{d.jabatan}</label>
+                                                            <input name={`${key}_nama`} defaultValue={d.nama} required className="w-full bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-900 font-semibold" />
+                                                        </div>
+                                                        <div className="sm:col-span-5 flex items-center gap-2">
+                                                            <img src={tempBaganFotos[key] || d.foto} className="w-10 h-10 rounded-xl object-cover border border-slate-300 flex-shrink-0" />
+                                                            <input 
+                                                                type="file" 
+                                                                accept="image/*"
+                                                                onChange={(e) => handleFileUpload(e, (res) => setTempBaganFotos(prev => ({ ...prev, [key]: res })))}
+                                                                className="w-full text-[10px] text-slate-500 file:py-1 file:px-2.5 file:rounded-full file:border-0 file:text-[10px] file:font-bold file:bg-blue-600 file:text-white cursor-pointer"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+
+                                        <button type="submit" className="w-full py-3 rounded-full samsung-btn-primary text-white text-xs font-bold uppercase tracking-wider shadow-md">
+                                            Simpan Perubahan Struktur
+                                        </button>
+                                    </form>
+                                )}
+
+                                {modalType === 'edit_wali' && (
+                                    <form onSubmit={(e) => {
+                                        e.preventDefault();
+                                        const form = e.target;
+                                        setWaliKelas({
+                                            nama: form.nama.value,
+                                            motto: form.motto.value,
+                                            foto: tempWaliFoto || waliKelas.foto
+                                        });
+                                        setModalType(null);
+                                        showToast("Profil Wali Kelas berhasil diperbarui!");
+                                    }} className="space-y-4">
+                                        <h3 className="text-base font-extrabold text-slate-900 mb-4">Edit Profil Wali Kelas</h3>
+                                        <div>
+                                            <label className="text-xs text-slate-500 font-bold block mb-1">Nama Lengkap Wali Kelas</label>
+                                            <input name="nama" defaultValue={waliKelas.nama} required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold" />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-slate-500 font-bold block mb-1">Motto / Pesan</label>
+                                            <textarea name="motto" defaultValue={waliKelas.motto} rows="3" required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold"></textarea>
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-slate-500 font-bold block mb-1">Pilih Foto (Dari Perangkat)</label>
+                                            <div className="flex items-center gap-3 mt-1.5 p-2 bg-slate-50 rounded-2xl border border-slate-200">
+                                                <img src={tempWaliFoto} alt="Preview" className="w-14 h-14 rounded-xl object-cover border border-slate-300 shadow-sm" />
+                                                <input 
+                                                    type="file" 
+                                                    accept="image/*"
+                                                    onChange={(e) => handleFileUpload(e, setTempWaliFoto)}
+                                                    className="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
+                                                />
+                                            </div>
+                                        </div>
+                                        <button type="submit" className="w-full py-3 rounded-full samsung-btn-primary text-white text-xs font-bold uppercase tracking-wider mt-4 shadow-md">Simpan Perubahan</button>
+                                    </form>
+                                )}
+
+                                {modalType === 'add_siswa' && (
+                                    <form onSubmit={(e) => {
+                                        e.preventDefault();
+                                        const form = e.target;
+                                        const newSiswa = {
+                                            id: Date.now(),
+                                            nama: form.nama.value,
+                                            panggilan: form.panggilan.value,
+                                            hobi: form.hobi.value
+                                        };
+                                        setSiswa([...siswa, newSiswa]);
+                                        setModalType(null);
+                                        showToast("Siswa baru berhasil ditambahkan!");
+                                    }} className="space-y-4">
+                                        <h3 className="text-base font-extrabold text-slate-900 mb-4">Tambah Siswa Baru</h3>
+                                        <div>
+                                            <label className="text-xs text-slate-500 font-bold block mb-1">Nama Lengkap</label>
+                                            <input name="nama" required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold" />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-slate-500 font-bold block mb-1">Nama Panggilan</label>
+                                            <input name="panggilan" required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold" />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-slate-500 font-bold block mb-1">Hobi / Minat</label>
+                                            <input name="hobi" required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold" />
+                                        </div>
+                                        <button type="submit" className="w-full py-3 rounded-full samsung-btn-primary text-white text-xs font-bold uppercase tracking-wider mt-4 shadow-md">Tambah Siswa</button>
+                                    </form>
+                                )}
+
+                                {modalType === 'edit_siswa' && selectedItem && (
+                                    <form onSubmit={(e) => {
+                                        e.preventDefault();
+                                        const form = e.target;
+                                        setSiswa(siswa.map(item => item.id === selectedItem.id ? {
+                                            ...item,
+                                            nama: form.nama.value,
+                                            panggilan: form.panggilan.value,
+                                            hobi: form.hobi.value
+                                        } : item));
+                                        setModalType(null);
+                                        setSelectedItem(null);
+                                        showToast("Data siswa diperbarui!");
+                                    }} className="space-y-4">
+                                        <h3 className="text-base font-extrabold text-slate-900 mb-4">Edit Data Siswa</h3>
+                                        <div>
+                                            <label className="text-xs text-slate-500 font-bold block mb-1">Nama Lengkap</label>
+                                            <input name="nama" defaultValue={selectedItem.nama} required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold" />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-slate-500 font-bold block mb-1">Nama Panggilan</label>
+                                            <input name="panggilan" defaultValue={selectedItem.panggilan} required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold" />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-slate-500 font-bold block mb-1">Hobi / Minat</label>
+                                            <input name="hobi" defaultValue={selectedItem.hobi} required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold" />
+                                        </div>
+                                        <button type="submit" className="w-full py-3 rounded-full samsung-btn-primary text-white text-xs font-bold uppercase tracking-wider mt-4 shadow-md">Simpan Perubahan</button>
+                                    </form>
+                                )}
+
+                                {modalType === 'add_capaian' && (
+                                    <form onSubmit={(e) => {
+                                        e.preventDefault();
+                                        const form = e.target;
+                                        const newCapaian = {
+                                            id: Date.now(),
+                                            judul: form.judul.value,
+                                            pemenang: form.pemenang.value,
+                                            kategori: form.kategori.value,
+                                            tingkat: form.tingkat.value,
+                                            tahun: form.tahun.value,
+                                            foto: tempCapaianFoto || 'https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=600&q=80'
+                                        };
+                                        setCapaian([...capaian, newCapaian]);
+                                        setModalType(null);
+                                        showToast("Prestasi baru berhasil ditambahkan!");
+                                    }} className="space-y-4">
+                                        <h3 className="text-base font-extrabold text-slate-900 mb-4">Tambah Prestasi Baru</h3>
+                                        <div>
+                                            <label className="text-xs text-slate-500 font-bold block mb-1">Judul Prestasi / Juara</label>
+                                            <input name="judul" required placeholder="Contoh: Juara 1 MHQ 3 Juz" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold" />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-slate-500 font-bold block mb-1">Nama Peraih / Pemenang</label>
+                                            <input name="pemenang" required placeholder="Contoh: Ibnu Hafiz Al-Quds" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold" />
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-3">
+                                            <div>
+                                                <label className="text-xs text-slate-500 font-bold block mb-1">Kategori</label>
+                                                <input name="kategori" required placeholder="Tahfizh / Bahasa" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold" />
+                                            </div>
+                                            <div>
+                                                <label className="text-xs text-slate-500 font-bold block mb-1">Tingkat</label>
+                                                <input name="tingkat" required placeholder="Kota / Provinsi" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold" />
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-slate-500 font-bold block mb-1">Tahun</label>
+                                            <input name="tahun" defaultValue="2026" required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold" />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-slate-500 font-bold block mb-1">Upload Foto Dokumentasi</label>
+                                            <div className="flex items-center gap-3 mt-1.5 p-2 bg-slate-50 rounded-2xl border border-slate-200">
+                                                {tempCapaianFoto && <img src={tempCapaianFoto} alt="Preview" className="w-14 h-14 rounded-xl object-cover border border-slate-300 shadow-sm" />}
+                                                <input 
+                                                    type="file" 
+                                                    accept="image/*"
+                                                    onChange={(e) => handleFileUpload(e, setTempCapaianFoto)}
+                                                    className="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
+                                                />
+                                            </div>
+                                        </div>
+                                        <button type="submit" className="w-full py-3 rounded-full samsung-btn-primary text-white text-xs font-bold uppercase tracking-wider mt-4 shadow-md">Tambah Prestasi</button>
+                                    </form>
+                                )}
+
+                                {modalType === 'add_galeri' && (
+                                    <form onSubmit={(e) => {
+                                        e.preventDefault();
+                                        const form = e.target;
+                                        if (!tempGaleriFoto) {
+                                            showToast("Silakan pilih foto terlebih dahulu.", "error");
+                                            return;
+                                        }
+                                        const newGaleri = {
+                                            id: Date.now(),
+                                            judul: form.judul.value,
+                                            subjudul: form.subjudul.value,
+                                            foto: tempGaleriFoto
+                                        };
+                                        setGaleri([...galeri, newGaleri]);
+                                        setModalType(null);
+                                        showToast("Foto baru berhasil ditambahkan ke galeri!");
+                                    }} className="space-y-4">
+                                        <h3 className="text-base font-extrabold text-slate-900 mb-4">Tambah Foto Galeri Kelas</h3>
+                                        <div>
+                                            <label className="text-xs text-slate-500 font-bold block mb-1">Judul Foto / Label</label>
+                                            <input name="judul" required placeholder="Contoh: Kegiatan Diskusi Kelompok" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold" />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-slate-500 font-bold block mb-1">Keterangan / Nama Santri</label>
+                                            <input name="subjudul" required placeholder="Contoh: Santri 2D di Ruang Pembelajaran" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold" />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-slate-500 font-bold block mb-1">Pilih Foto Dari Galeri Perangkat</label>
+                                            <div className="flex flex-col gap-2 mt-1.5 p-3 bg-slate-50 rounded-2xl border border-slate-200">
+                                                {tempGaleriFoto && <img src={tempGaleriFoto} alt="Preview" className="w-full h-36 rounded-xl object-cover border border-slate-300 shadow-sm" />}
+                                                <input 
+                                                    type="file" 
+                                                    accept="image/*"
+                                                    onChange={(e) => handleFileUpload(e, setTempGaleriFoto)}
+                                                    className="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
+                                                />
+                                            </div>
+                                        </div>
+                                        <button type="submit" className="w-full py-3 rounded-full samsung-btn-primary text-white text-xs font-bold uppercase tracking-wider mt-4 shadow-md">Simpan Foto</button>
+                                    </form>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* LIGHTBOX PHOTO VIEWER MODAL */}
+                    {lightboxIndex !== null && galeri[lightboxIndex] && (
+                        <div 
+                            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 animate-fadeIn"
+                            onClick={() => setLightboxIndex(null)}
+                        >
+                            <div 
+                                className="relative max-w-4xl w-full bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl flex flex-col items-center"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <button 
+                                    onClick={() => setLightboxIndex(null)}
+                                    className="absolute top-4 right-4 z-30 w-10 h-10 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center font-bold border border-white/20 shadow-lg transition-all"
+                                    title="Tutup (Esc)"
+                                >
+                                    ✕
+                                </button>
+
+                                {galeri.length > 1 && (
+                                    <>
+                                        <button 
+                                            onClick={() => setLightboxIndex((prev) => (prev - 1 + galeri.length) % galeri.length)}
+                                            className="absolute left-4 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center font-bold border border-white/20 shadow-lg transition-all hover:scale-110"
+                                            title="Foto Sebelumnya"
+                                        >
+                                            ❮
+                                        </button>
+                                        <button 
+                                            onClick={() => setLightboxIndex((prev) => (prev + 1) % galeri.length)}
+                                            className="absolute right-4 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center font-bold border border-white/20 shadow-lg transition-all hover:scale-110"
+                                            title="Foto Selanjutnya"
+                                        >
+                                            ❯
+                                        </button>
+                                    </>
+                                )}
+
+                                <div className="w-full max-h-[75vh] flex items-center justify-center bg-black/60 p-3 sm:p-6">
+                                    <img 
+                                        src={galeri[lightboxIndex].foto} 
+                                        alt={galeri[lightboxIndex].judul} 
+                                        className="max-h-[70vh] w-auto max-w-full object-contain rounded-2xl shadow-2xl border border-white/10"
+                                    />
+                                </div>
+
+                                <div className="w-full p-5 bg-slate-900 border-t border-slate-800 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                                    <div>
+                                        <span className="text-[10px] font-extrabold uppercase tracking-widest text-sky-400 bg-sky-950/80 border border-sky-800 px-2.5 py-0.5 rounded-full inline-block mb-1">
+                                            {galeri[lightboxIndex].judul}
+                                        </span>
+                                        <h3 className="text-base font-bold text-white leading-snug">{galeri[lightboxIndex].subjudul}</h3>
+                                    </div>
+                                    <div className="text-xs text-slate-400 font-mono font-semibold bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700 self-start sm:self-auto">
+                                        {lightboxIndex + 1} / {galeri.length}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <footer className="border-t border-slate-200 bg-white mt-16 py-8 text-center text-xs text-slate-500">
+                        <div className="max-w-7xl mx-auto px-4 space-y-2">
+                            <p className="font-bold text-slate-700">Kelas 2D Madrasah Mu'allimin Muhammadiyah Yogyakarta</p>
+                            <p>© 2026 Mu'allimin Yogyakarta. Clean light theme & dynamic editing.</p>
+                        </div>
+                    </footer>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
